@@ -1,154 +1,165 @@
-# 🏗 Scaffold-ETH 2
+# Rebasing Token
 
-<h4 align="center">
-  <a href="https://docs.scaffoldeth.io">Documentation</a> |
-  <a href="https://scaffoldeth.io">Website</a>
-</h4>
+一个基于 Solidity 的可再平衡 ERC20 代币实现。
 
-🧪 An open-source, up-to-date toolkit for building decentralized applications (dapps) on the Ethereum blockchain. It's designed to make it easier for developers to create and deploy smart contracts and build user interfaces that interact with those contracts.
+## 目录
 
-⚙️ Built using NextJS, RainbowKit, Foundry, Wagmi, Viem, and Typescript.
+- [项目概述](#项目概述)
+- [功能特性](#功能特性)
+- [工作原理](#工作原理)
+- [安装](#安装)
+- [部署](#部署)
+- [测试](#测试)
+- [使用方法](#使用方法)
+- [合约接口](#合约接口)
+- [许可证](#许可证)
 
-- ✅ **Contract Hot Reload**: Your frontend auto-adapts to your smart contract as you edit it.
-- 🪝 **[Custom hooks](https://docs.scaffoldeth.io/hooks/)**: Collection of React hooks wrapper around [wagmi](https://wagmi.sh/) to simplify interactions with smart contracts with typescript autocompletion.
-- 🧱 [**Components**](https://docs.scaffoldeth.io/components/): Collection of common web3 components to quickly build your frontend.
-- 🔥 **Burner Wallet & Local Faucet**: Quickly test your application with a burner wallet and local faucet.
-- 🔐 **Integration with Wallet Providers**: Connect to different wallet providers and interact with the Ethereum network.
+## 项目概述
 
-![Debug Contracts tab](https://github.com/scaffold-eth/scaffold-eth-2/assets/55535804/b237af0c-5027-4849-a5c1-2e31495cccb1)
+Rebasing Token 是一个实现了 ERC20 标准的智能合约，具有自动调整供应量的功能。这种再平衡机制可以用于各种 DeFi 应用场景，如算法稳定币、指数基金代币等。
 
-## Requirements
+该项目基于 Scaffold-ETH 2 构建，使用 Foundry 进行开发和测试。
 
-Before you begin, you need to install the following tools:
+## 功能特性
 
-- [Node (>= v20.18.3)](https://nodejs.org/en/download/)
-- Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) or [v2+](https://yarnpkg.com/getting-started/install))
+- ✅ 完整的 ERC20 兼容性
+- 🔧 所有权控制机制
+- 📈 供应量再平衡功能
+- 📊 自动余额调整
+- 🛡️ 事件日志记录
+
+## 工作原理
+
+再平衡代币通过调整总供应量来影响所有持币者的余额比例：
+
+1. 合约所有者可以调用 `rebase()` 函数来增加或减少总供应量
+2. 当供应量变化时，所有持币者的余额会按相同比例自动调整
+3. 例如：如果总供应量从 1000 万减少到 100 万，持币者余额会自动减少到原来的 1/10
+4. 代币授权（allowances）在再平衡过程中保持不变
+
+## 安装
+
+### 环境要求
+
+- [Node.js (>= v20.18.3)](https://nodejs.org/en/download/)
+- [Yarn (v1 或 v2+)](https://yarnpkg.com/getting-started/install)
 - [Git](https://git-scm.com/downloads)
 
-# Rebasing Token - ETH Tech Tree
+### 安装步骤
 
-Rebasing tokens have become a fascinating aspect of the web3 space, appearing frequently in projects involving DeFi, algorithmic stablecoins, and more. These tokens adjust their supply automatically, based on specific rules, which can create unique opportunities and challenges within the ecosystem. 
-
----
-<details markdown='1'><summary>👩🏽‍🏫 Fun question: what is an ERC20 that can be easily mistaken as a rebasing token? </summary>
-Answer: An example of a token that exhibits traits that rhyme with rebasing, but is not rebasing, is stETH. stETH does not change its supply, instead its price increases as staking rewards accumulate. 
-</details>  
-
----
-
-Understanding how to create a rebasing token can offer valuable insights into more complex smart contract interactions and state management on the blockchain. 🧑‍💻
-
-In this challenge, we will guide you through the process of constructing a rebasing token using Solidity. By the end of this challenge, you will have a deeper understanding of the mechanisms behind rebasing and how to implement them in your own smart contracts.
-
-## Challenge Description
-
-This challenge requires you to implement an ERC20 contract with rebasing token logic.
-
-Rebasing tokens automatically adjust its supply typically based on some external reason, for example: to target a specific price. As the token supply is increased or decreased periodically, the effects are applied to all token holders, proportionally. Rebasing can be used as an alternative price stabilization method versus traditional market mechanisms.
-
-An example of a rebasing token is the Ampleforth token, AMPL.
-
-AMPL uses old contracts called `UFragments.sol`, where `Fragments` are the ERC20 and the underlying value of them are denominated in `GONS`. Balances of users, transference of tokens, are all calculated using `GONs` via a mapping and a var called `_gonsPerFragment`. This var changes and thus changes the balance of the Fragments token for a user since the `balanceOf()` function equates to `_gonBalances[who].div(_gonsPerFragment)`. 
-
-> For reference, this can be seen [here](https://etherscan.deth.net/address/0xD46bA6D942050d489DBd938a2C909A5d5039A161).
-
-**Now that you understand the context of rebasing tokens, create a contract named `RebasingERC20` that defines one named `Rebasing Token`, with the symbol `$RBT`, with the following parameters:**
-
-1. Inherits all ERC20 methods, events and errors.
-2. The contract has an owner.
-3. Constructor will receive the total supply as a parameter and it will be allocated to the owner.
-4. There is a method called `rebase` that accepts an `int256` that determines the amount to rebase, plus or minus. It should only be allowed to be called by the contract owner. When called, emit an event called `Rebase(uint256 totalSupply)` with the new total supply of tokens.
-
-**Assumptions:**
-
-- User balances should change after a rebase.
-- The rebase mechanism should update the total supply by whatever number it is supplied.
-- As an example, if the total token supply is 10 million and it is rebased with negative 9 million (`rebase(-9000000)`) then the total supply is only 1 million and each holder holds 1/10th the amount they held prior to the rebase. A balance of 1000 would become 100. This should work when given a positive number as well. `rebase(9000000)` would return the total supply and user balances to what they were prior to the first rebase. 
-- Don't change token allowances when rebases occur.
-- For the sake of simplicity and to avoid rounding errors you can assume that the rebase method will only be called with large numbers that are wholly divisible by 10e6.
-
----
-<details markdown='1'>
-<summary>🔎 Hint</summary>
-You will need to either inherit an OpenZeppelin ERC20 implementation and override several of methods or just implement your own ERC20 implementation from scratch.
-<details markdown='1'>
-<summary>Another hint please?!</summary>
-The balances returned by `balanceOf(address)` will need to be different from the actual internal balances. You may find it helpful to assign the totalSupply constructor parameter to a variable so you can reference it later when determining how much the supply has changed through rebasing.
-<details markdown='1'>
-<summary>Come again?</summary>
-When you return a users balance it should be derived by some logic. You could define a variable that gets adjusted when a rebase occurs and divide/multiply the internally tracked balance by this variable to return the adjusted balance. Each time a rebase occurs this variable would be updated accordingly.
-</details>
-</details>
-</details>
-
----
-Here are some helpful references:
-- [AMPL Project Details](https://docs.ampleforth.org/learn/about-the-ampleforth-protocol#:~:text=their%20FORTH%20tokens.-,How%20the%20Ampleforth%20Protocol%20Works,-The%20Ampleforth%20Protocol)
-- [AMPL Github](https://github.com/ampleforth/ampleforth-contracts/tree/master)
-- [AMPL Rebasing Token Code](https://etherscan.deth.net/address/0xD46bA6D942050d489DBd938a2C909A5d5039A161)
-
-## Testing Your Progress
-Use your skills to build out the above requirements in whatever way you choose. You are encouraged to run tests periodically to visualize your progress.
-
-Run tests using `yarn foundry:test` to run a set of tests against the contract code. Initially you will see build errors but as you complete the requirements you will start to pass tests. If you struggle to understand why some tests are returning errors then you might find it useful to run the command with the extra logging verbosity flag `-vvvv` (`yarn foundry:test -vvvv`) as this will show you very detailed information about where tests are failing. Learn how to read the traces [here](https://book.getfoundry.sh/forge/traces). You can also use the `--match-test "TestName"` flag to only run a single test. Of course you can chain both to include a higher verbosity and only run a specific test by including both flags `yarn foundry:test -vvvv --match-test "TestName"`. You will also see we have included an import of `console2.sol` which allows you to use `console.log()` type functionality inside your contracts to know what a value is at a specific time of execution. You can read more about how to use that at [FoundryBook](https://book.getfoundry.sh/reference/forge-std/console-log).
-
-For a more "hands on" approach you can try testing your contract with the provided front end interface by running the following:
 ```bash
-  yarn chain
-```
-in a second terminal deploy your contract:
-```bash
-  yarn deploy
-```
-in a third terminal start the NextJS front end:
-```bash
-  yarn start
+# 克隆项目
+git clone <repository-url>
+cd rebasing-token
+
+# 安装依赖
+yarn install
 ```
 
-## Solved! (Final Steps)
-Once you have a working solution and all the tests are passing your next move is to deploy your lovely contract to a supported testnet. See the list of [supported testnets](https://github.com/BuidlGuidl/eth-tech-tree-backend/blob/12799cc95950ee3bd8d523b8d2d2e2f05f131268/packages/server/utils/config.ts#L21).
+## 部署
 
-### Setting up your wallet (if you haven't already)
-First you will need to generate an account. **You can skip this step if you have already created a keystore on your machine. Keystores are located in `~/.foundry/keystores`**
+### 本地部署
+
 ```bash
-  yarn generate
+# 启动本地测试链
+yarn chain
+
+# 在新终端中部署合约
+yarn deploy
 ```
-You can optionally give your new account a name be passing it in like so: `yarn generate NAME-FOR-ACCOUNT`. The default is `scaffold-eth-custom`.
 
-You will be prompted for a password to encrypt your newly created keystore. Make sure you choose a [good one](https://xkcd.com/936/) if you intend to use your new account for more than testnet funds.
+### 测试网部署
 
-Now you need to update `packages/foundry/.env` so that `ETH_KEYSTORE_ACCOUNT` = your new account name ("scaffold-eth-custom" if you didn't specify otherwise).
-
-Now you are ready to send some testnet funds to your new account.
-Run the following to view your new address and balances across several networks.
 ```bash
-  yarn account
+# 生成钱包（如果尚未创建）
+yarn generate
+
+# 查看账户信息
+yarn account
+
+# 部署到测试网（以 Sepolia 为例）
+yarn deploy --network sepolia
+
+# 验证合约
+yarn verify --network sepolia
 ```
-To fund your account on your chosen testnet (e.g., Sepolia), search for a testnet faucet or ask around in onchain developer groups who are usually more than willing to share. Send the funds to your wallet address and run `yarn account` again to verify the funds show in your balance on that network.
 
-### Deploying your contract
-Sepolia is used below as an example. The ETH Tech Tree supports multiple testnets; see the list of [supported testnets](https://github.com/BuidlGuidl/eth-tech-tree-backend/blob/12799cc95950ee3bd8d523b8d2d2e2f05f131268/packages/server/utils/config.ts#L21). Replace `sepolia` with your chosen supported network in the commands.
+## 测试
 
-Once you have confirmed your balance on your chosen network you can run this command to deploy your contract.
+运行合约测试：
+
 ```bash
-  yarn deploy --network sepolia
+# 运行所有测试
+yarn foundry:test
+
+# 运行特定测试并显示详细日志
+yarn foundry:test -vvvv --match-test "TestName"
 ```
-Now you need to verify it on the Sepolia Etherscan (or the explorer for your chosen network).
+
+## 使用方法
+
+### 启动前端界面
+
 ```bash
-  yarn verify --network sepolia
+# 启动本地测试链（如果尚未运行）
+yarn chain
+
+# 部署合约
+yarn deploy
+
+# 启动前端应用
+yarn start
 ```
-Copy your deployed contract address from your console and paste it in at a block explorer for your chosen network. You should see a green checkmark on the "Contract" tab showing that the source code has been verified.
 
-Now you can return to the ETH Tech Tree CLI, navigate to this challenge in the tree and submit your deployed contract address. Congratulations!
+访问 `http://localhost:3000` 查看交互界面。
 
-## Documentation
+### 合约交互
 
-Visit our [docs](https://docs.scaffoldeth.io) to learn how to start building with Scaffold-ETH 2.
+1. 部署时指定初始供应量
+2. 合约所有者可以调用 `rebase()` 函数调整供应量
+3. 用户余额会根据供应量变化自动调整
 
-To know more about its features, check out our [website](https://scaffoldeth.io).
+## 合约接口
 
-## Contributing to Scaffold-ETH 2
+### 构造函数
 
-We welcome contributions to Scaffold-ETH 2!
+```solidity
+constructor(uint256 totalSupply)
+```
 
-Please see [CONTRIBUTING.MD](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/CONTRIBUTING.md) for more information and guidelines for contributing to Scaffold-ETH 2.
+参数：
+
+- `totalSupply`: 初始供应量
+
+### 核心方法
+
+#### rebase
+
+```solidity
+function rebase(int256 amount) external onlyOwner
+```
+
+调整代币供应量。
+
+参数：
+
+- `amount`: 调整数量（正数增加供应量，负数减少供应量）
+
+事件：
+
+- `Rebase(uint256 totalSupply)`: 再平衡后触发，返回新的总供应量
+
+### 访问控制
+
+- 合约部署者自动成为所有者
+- 只有所有者可以调用 `rebase()` 方法
+
+## 许可证
+
+MIT License
+
+## 参考资料
+
+- [Ampleforth Protocol Documentation](https://docs.ampleforth.org/)
+- [OpenZeppelin ERC20 Implementation](https://github.com/OpenZeppelin/openzeppelin-contracts)
+- [Scaffold-ETH 2 Documentation](https://docs.scaffoldeth.io)
